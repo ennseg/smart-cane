@@ -1,0 +1,22 @@
+[Unit]
+Description=Smart cane API and Telegram bot
+Wants=network-online.target
+After=network-online.target
+[Service]
+User=smart-cane
+Group=smart-cane
+WorkingDirectory=/opt/smart-cane
+EnvironmentFile=/etc/smart-cane/service.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/smart-cane/venv/bin/python -m cane_server
+Restart=on-failure
+RestartSec=5
+StateDirectory=smart-cane
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

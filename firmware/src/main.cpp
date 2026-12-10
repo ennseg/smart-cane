@@ -1,7 +1,8 @@
 #include <Arduino.h>
 
+#include "gps/GpsReceiver.h"
 #include "obstacles/ObstacleFeedback.h"
-#include "obstacles/SingleRangeMonitor.h"
+#include "power/BatteryMonitor.h"
 #include "input/SosButton.h"
 #include "network/WifiConnection.h"
 #include "telemetry/Telemetry.h"
@@ -10,17 +11,17 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
   SosButton::begin();
-  // ObstacleFeedback::begin();  // Четыре датчика и вибросигнал: вернуть после теста.
-  pinMode(27, OUTPUT);
-  digitalWrite(27, LOW);  // Во время теста ключ мотора закрыт.
-  SingleRangeMonitor::begin();
+  Serial.println("Smart cane: final / GPS + 4 ToF + D35 battery + SOS + HTTPS");
+  BatteryMonitor::begin();
+  if (!GpsReceiver::begin()) Serial.println("GPS: РѕС€РёР±РєР° Р·Р°РїСѓСЃРєР° Р·Р°РґР°С‡Рё");
+  ObstacleFeedback::begin();
+  WifiConnection::begin();
   if (!Telemetry::begin()) {
     Serial.println("Storage error");
     while (true) {
       delay(1000);
     }
   }
-  WifiConnection::begin();
 }
 
 void loop() {
@@ -28,6 +29,6 @@ void loop() {
   if (SosButton::poll(now)) {
     Telemetry::sendSos();
   }
-  Telemetry::sendPositionIfDue(now);
+  BatteryMonitor::poll(millis());
   delay(10);
 }
